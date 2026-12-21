@@ -2,38 +2,54 @@ const express = require('express');
 const bodyParser = require('body-parser');
 const supabaseClient = require('@supabase/supabase-js');
 const dotenv = require('dotenv');
+const path = require('node:path');
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
 dotenv.config();
 
 app.use(bodyParser.json());
-app.use(express.static(__dirname + '/public'));
 
-// Initialize the Supabase client for each notebook.
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
+// Vercel also has a separate Supabase integration. Keep each URL and key together.
+let supabaseUrl = process.env.SUPABASE_URL;
+let supabaseKey = process.env.SUPABASE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
 
-app.get('/', (req, res) => {
-  res.sendFile('public/StudentLife.html', { root: __dirname });
-});
+// The notebook uses the original project with the saved_items table.
+if (process.env.NOTEBOOK_SUPABASE_URL || process.env.NOTEBOOK_SUPABASE_PUBLISHABLE_KEY) {
+  supabaseUrl = process.env.NOTEBOOK_SUPABASE_URL;
+  supabaseKey = process.env.NOTEBOOK_SUPABASE_PUBLISHABLE_KEY;
+}
+supabaseUrl = supabaseUrl?.trim().replace(/\/rest\/v1\/?$/, '');
+supabaseKey = supabaseKey?.trim();
 
-// All pages share the Week 13 HTML file.
-const pages = ['/index.html', '/search.html', '/notebook.html', '/about.html', '/help.html'];
+// Only serve these public files. Keep the server and configuration private.
+function sendAsset(res, file) {
+  res.sendFile(path.basename(file), { root: path.dirname(file) });
+}
+
+const pages = ['/', '/index.html', '/Customers.html', '/search.html', '/notebook.html', '/about.html', '/help.html'];
 app.get(pages, (req, res) => {
-  res.sendFile('public/StudentLife.html', { root: __dirname });
+  sendAsset(res, path.join(__dirname, 'StudentLife.html'));
 });
 
+app.get('/StudentLife.html', (req, res) => res.redirect('/'));
+
+// The HTML file still requests Customers.js from the Week 13 template.
+app.get(['/Customers.js', '/StudentLife.js'], (req, res) => {
+  sendAsset(res, path.join(__dirname, 'StudentLife.js'));
+});
+
+// Full paths let the Vercel builder include the chart and slider files.
 app.get('/chart.js', (req, res) => {
-  res.sendFile('node_modules/chart.js/dist/chart.umd.min.js', { root: __dirname });
+  sendAsset(res, path.join(__dirname, 'node_modules/chart.js/dist/chart.umd.min.js'));
 });
 
 app.get('/swiper.js', (req, res) => {
-  res.sendFile('node_modules/swiper/swiper-bundle.min.js', { root: __dirname });
+  sendAsset(res, path.join(__dirname, 'node_modules/swiper/swiper-bundle.min.js'));
 });
 
 app.get('/swiper.css', (req, res) => {
-  res.sendFile('node_modules/swiper/swiper-bundle.min.css', { root: __dirname });
+  sendAsset(res, path.join(__dirname, 'node_modules/swiper/swiper-bundle.min.css'));
 });
 
 app.get('/api/search', async (req, res) => {
@@ -786,7 +802,8 @@ async function notebook(req, res, supabaseUrl, supabaseKey) {
       .abortSignal(deadline);
     if (error) throw error;
     return res.json({ saved: false });
-  } catch {
+  } catch (error) {
+    console.error('Supabase notebook request failed', req.method, error.code || error.name || 'unknown');
     return res.status(502).json({ error: 'The notebook could not sync. Try again.' });
   }
 }

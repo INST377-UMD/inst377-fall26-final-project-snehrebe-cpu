@@ -1,0 +1,21 @@
+{
+  "name": "inst377-student-life-archive",
+  "version": "1.0.0",
+  "description": "Who Gets Left Out? Searching for Gaps in Digital History",
+  "private": true,
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "start": "nodemon -e '*'",
+    "test": "node index.js --test"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "body-parser": "^2.4.0",
+    "chart.js": "4.6.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "nodemon": "^3.1.14",
+    "swiper": "12.2.0"
+  }
+}

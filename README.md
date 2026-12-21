@@ -13,7 +13,7 @@ An empty decade means the loaded results contain no dated sources for those year
 
 The desktop targets are current Chrome, Firefox, Edge and Safari. The mobile targets are Safari on iOS and Chrome on Android. The date list provides a keyboard alternative to the chart.
 
-[Developer Manual](#developer-manual) · [Detailed setup, API examples and test guide](docs/Developer-Manual.md)
+[Developer Manual](#developer-manual) 
 
 ## Developer Manual
 

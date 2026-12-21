@@ -15,13 +15,13 @@ const supabaseUrl = process.env.SUPABASE_URL;
 const supabaseKey = process.env.SUPABASE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY;
 
 app.get('/', (req, res) => {
-  res.sendFile('public/Customers.html', { root: __dirname });
+  res.sendFile('public/StudentLife.html', { root: __dirname });
 });
 
 // All pages share the Week 13 HTML file.
 const pages = ['/index.html', '/search.html', '/notebook.html', '/about.html', '/help.html'];
 app.get(pages, (req, res) => {
-  res.sendFile('public/Customers.html', { root: __dirname });
+  res.sendFile('public/StudentLife.html', { root: __dirname });
 });
 
 app.get('/chart.js', (req, res) => {

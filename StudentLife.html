@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Life Archive</title>
+    <link rel="stylesheet" href="/swiper.css">
+    <script src="/swiper.js" defer></script>
+    <script src="/chart.js" defer></script>
+    <script src="Customers.js" defer></script>
+    <style>
+        /* Paper, ink and burgundy */
+        :root { --paper: #faf8f2; --ink: #27231e; --wine: #80283c; --rule: #d7d0c4; --muted: #625d55; }
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { margin: 0; color: var(--ink); background: var(--paper); font: 1rem/1.55 Arial, sans-serif; }
+        main, .bar, footer { width: min(88%, 1130px); margin: auto; }
+        main { min-height: 77vh; padding: 46px 0 66px; }
+        h1, h2, h3, .brand { font-family: Georgia, 'Times New Roman', serif; font-weight: normal; line-height: 1.12; margin: 0; }
+        h1 { font-size: clamp(2.5rem, 5vw, 4rem); letter-spacing: -.045em; margin-bottom: 24px; }
+        h2 { font-size: clamp(1.5rem, 2.6vw, 2.15rem); letter-spacing: -.03em; }
+        h3 { font-size: 1.28rem; }
+        p { margin: 10px 0 18px; }
+        a, .text { color: var(--wine); text-underline-offset: 4px; }
+        a:hover, .text:hover { text-decoration-thickness: 2px; }
+        button, input, select, textarea { color: inherit; font: inherit; }
+        button, select, summary { cursor: pointer; }
+        button, .book { padding: 9px 18px; border-radius: 5px; border: 1px solid var(--wine); color: var(--wine); background: transparent; font-weight: 600; }
+        button:hover, .book:hover { background: #f1e7e4; }
+        .primary { background: var(--wine); color: white; }
+        .primary:hover { background: #5c1a29; }
+        .text { padding: 0; border: 0; text-decoration: underline; background: none; }
+        :focus-visible { outline: 3px solid #28687b; outline-offset: 3px; }
+        .row, nav, .bar, footer, .actions, .brand { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+        .row, .bar, footer { justify-content: space-between; }
+        header, .lined { border-bottom: 1px solid var(--rule); }
+        .bar { padding: 20px 0; }
+        .brand { font-size: 1.5rem; letter-spacing: -.045em; gap: 10px; }
+        .bar a, .topic { text-decoration: none; color: inherit; }
+        nav { font-size: .96rem; gap: clamp(16px, 3vw, 36px); }
+        nav a[aria-current], nav a:hover { color: var(--wine); text-decoration: underline; text-underline-offset: 8px; }
+        nav .book { color: var(--wine); }
+        footer { padding: 22px 0; border-top: 1px solid var(--rule); font-size: .92rem; color: var(--muted); }
+
+        /* Home */
+        .intro { display: grid; grid-template-columns: 49% 44%; gap: 7%; align-items: center; padding: 26px 0 65px; }
+        .intro h1 { font-size: clamp(4.1rem, 7.6vw, 6.7rem); line-height: .99; letter-spacing: -.06em; }
+        em, .meta { color: var(--wine); }
+        .intro p { color: var(--muted); max-width: 32em; font-size: 1.12rem; margin: 22px 0 27px; }
+        .photo { width: 94%; margin: 0 auto; transform: rotate(3deg); padding: 13px; background: #fffefa; color: var(--ink);
+            font: italic 1.12rem Georgia, serif; border: 1px solid #e6dfd3; border-radius: 0;
+            box-shadow: 0 7px 17px #40260720, -15px 10px #e5dcc9, -16px 11px #cfc2aa; }
+        .photo .frame { display: block; overflow: hidden; margin-bottom: 10px; }
+        .photo img { width: 100%; aspect-ratio: 1.48; object-fit: cover; object-position: 50% 65%; transform: scale(1.115); display: block; }
+        .photo::before { content: ""; position: absolute; left: 31%; top: -11px; width: 38%; height: 35px; background: #e3cc98ad; transform: rotate(-7deg); }
+        .topics { padding-top: 30px; }
+        .arrows { display: flex; gap: 9px; align-items: center; }
+        .arrows button { padding: 0; border: 1px solid var(--rule); border-radius: 50%; width: 40px; height: 40px; font-size: 1.3rem; }
+        .arrows a { margin-right: 10px; font-size: .94rem; }
+        .swiper { margin-top: 21px; }
+        .topic img, .cover { width: 100%; aspect-ratio: 1.85; object-fit: cover; border-radius: 3px; background: #ebe6dc; display: block; }
+        .swiper-wrapper { display: flex; gap: 0; }
+        .swiper:not(.swiper-initialized) .swiper-wrapper { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 20px; }
+        .topic img { filter: sepia(.16); margin-bottom: 14px; }
+        .topic:hover h3, .open:hover h3 { color: var(--wine); text-decoration: underline; }
+        .topic:focus-visible { outline-offset: -3px; }
+
+        /* Search and notebook */
+        input, select, textarea, .searchbox { background: #fffefa; border: 1px solid #c8c0b3; border-radius: 5px; padding: 10px 12px; min-width: 0; width: 100%; }
+        .searchbox { display: flex; gap: 8px; align-items: center; padding: 6px 6px 6px 16px; box-shadow: 0 3px 9px #40260709; }
+        .searchbox input { border: 0; padding: 8px; flex: 1; }
+        .searchbox svg { color: var(--muted); }
+        .filters { display: grid; grid-template-columns: 1.5fr 1.4fr 1fr 1fr 1.1fr auto; align-items: end; gap: 14px; margin: 18px 0; }
+        label, .meta, summary { font-weight: bold; font-size: .91rem; }
+        label { min-width: 0; }
+        label input, label select { font-weight: 400; font-size: 1rem; display: block; height: 45px; margin-top: 4px; }
+        .filters button { height: 45px; }
+        .notice:not(:empty) { background: #f0ebe1; padding: 12px 15px; border-left: 3px solid var(--wine); margin: 15px 0; }
+        .notice button { margin-left: 10px; }
+        #timeline { border-block: 1px solid var(--rule); margin: 28px 0; padding: 24px 0; }
+        #timeline p, .muted { font-size: .94rem; color: var(--muted); }
+        .plot { height: 180px; margin-top: 14px; }
+        canvas, summary { cursor: pointer; }
+        summary { color: var(--wine); }
+        #dates { margin-top: 12px; }
+        .results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; margin: 23px 0; }
+        article { position: relative; overflow-wrap: anywhere; }
+        .open { width: 100%; text-align: left; padding: 0; border: none; color: inherit; font-weight: normal; }
+        .open:hover { background: none; }
+        .cover { display: grid; place-items: center; font: italic 1.3rem Georgia, serif; color: var(--muted); overflow: hidden; }
+        .cover img { width: 100%; height: 100%; object-fit: cover; min-height: 0; }
+        .cover img.archive { object-fit: contain; }
+        .meta { display: block; margin: 11px 0 5px; }
+        .open h3 { line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+        .save { position: absolute; right: 10px; top: 10px; background: #fffefa; border: 1px solid var(--rule); padding: 5px 13px; font-size: .91rem; }
+        .save[aria-pressed=true] { background: var(--wine); color: white; }
+        .note { border-left: 2px solid var(--rule); padding-left: 10px; white-space: pre-wrap; }
+        .prose { max-width: 740px; font-size: 1.08rem; }
+        .prose h2 { margin-top: 30px; }
+        dialog { position: fixed; max-height: 90vh; width: min(94%, 710px); color: inherit; background: var(--paper); border: none; border-radius: 6px; padding: clamp(19px, 4vw, 35px); overflow-wrap: anywhere; }
+        dialog::backdrop { background: #211c16a1; }
+        #close { float: right; font-size: 1rem; padding: 5px 12px; margin-left: 15px; }
+        #preview img { width: 100%; max-height: 320px; object-fit: contain; margin: 18px 0 3px; }
+        #files a { display: block; margin: 6px 0; }
+        #edit { border-top: 1px solid var(--rule); margin-top: 22px; padding-top: 18px; }
+        textarea { resize: vertical; margin: 9px 0; }
+        #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); color: white; background: var(--ink); padding: 12px 21px; border-radius: 5px; z-index: 10; }
+        #toast:empty { display: none; }
+
+        @media (max-width: 900px) {
+            .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .bar { padding: 15px 0; }
+            .intro h1 { font-size: 8vw; }
+        }
+        @media (max-width: 720px) {
+            main { padding: 30px 0 45px; }
+            .brand { font-size: 1.27rem; }
+            .bar { position: relative; }
+            nav { width: 100%; gap: 20px; }
+            nav .book { position: absolute; top: 13px; right: 0; padding: 6px 9px; font-size: .88rem; }
+            .intro { grid-template-columns: 1fr; gap: 38px; padding: 10px 0 48px; }
+            .intro h1 { font-size: clamp(3.7rem, 15vw, 5.2rem); }
+            .photo { max-width: 420px; width: 91%; }
+            .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+            .arrows a { margin-right: auto; }
+            .arrows { width: 100%; }
+            .searchbox { padding-left: 8px; gap: 0; }
+            .searchbox button { padding: 10px 14px; }
+        }
+        @media (max-width: 530px) {
+            .results { grid-template-columns: 1fr; }
+            .intro p { font-size: 1rem; }
+            .brand { font-size: 1.14rem; gap: 6px; }
+        }
+        @media (max-width: 375px) { .brand svg { display: none; } }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="bar">
+            <a class="brand" href="/">
+                <svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="#80283c" stroke-width="2.2" aria-hidden="true">
+                    <path d="M2 12 18 3l16 9zM4 16h28M4 29h28M1 33h34M8 18v9m7-9v9m6-9v9m7-9v9"/>
+                </svg>
+                Student Life Archive
+            </a>
+            <nav aria-label="Main navigation">
+                <a href="/">Home</a>
+                <a href="/search.html">Search</a>
+                <a href="/about.html">About</a>
+                <a href="/help.html">Help</a>
+                <a class="book" href="/notebook.html">Notebook<span id="count"></span></a>
+            </nav>
+        </div>
+    </header>
+    <main>
+        <noscript>Turn on JavaScript to search the archive and use your notebook.</noscript>
+        <!-- The page address determines which section opens. -->
+        <section id="home" hidden>
+            <div class="intro lined">
+                <div>
+                    <h1>Who Gets<br><em>Left Out?</em></h1>
+                    <p>Explore student life through the Internet Archive and Library of Congress. Whose stories are missing?</p>
+                    <form action="/search.html" role="search">
+                        <div class="searchbox">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                    <input type="search" required name="q" maxlength="120" placeholder="Search historical records…" aria-label="Search historical records">
+                    <button class="primary">Search</button>
+                </div>
+                    </form>
+                </div>
+                <button class="photo" id="feature" aria-label="Open the 1942 Howard University photograph">
+                    <span class="frame"><img id="hero" alt="Howard University students on the steps"></span>
+                    Howard University, 1942
+                </button>
+            </div>
+            <div class="topics">
+                <div class="row">
+                    <h2>Explore by topic</h2>
+                    <div class="arrows">
+                        <a href="/search.html?scope=featured">All featured records</a>
+                        <button id="prev" aria-label="Previous topic">‹</button>
+                        <button id="next" aria-label="Next topic">›</button>
+                    </div>
+                </div>
+                <div class="swiper"><div class="swiper-wrapper" id="topics"></div></div>
+                <p id="homeMessage" role="status"></p>
+            </div>
+        </section>
+
+        <section id="search" hidden>
+            <h1 id="heading">Search records</h1>
+            <form id="filters" onsubmit="searchRecords(); return false;" role="search">
+                <div class="searchbox">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                    <input type="search" name="q" maxlength="120" placeholder="Search historical records…" aria-label="Search historical records">
+                    <button class="primary">Search</button>
+                </div>
+                <div class="filters">
+                    <label>Search in
+                        <select name="scope">
+                            <option value="archive">Internet Archive</option>
+                            <option value="loc">Library of Congress</option>
+                            <option value="featured">Featured records</option>
+                        </select>
+                    </label>
+                    <label>Material type<select name="type"></select></label>
+                    <label>From year<input type="number" name="from" min="1000" max="2100" placeholder="Earliest"></label>
+                    <label>To year<input type="number" name="to" min="1000" max="2100" placeholder="Latest"></label>
+                    <label>Sort by
+                        <select name="sort">
+                            <option value="">Relevance</option>
+                            <option value="date">Oldest first</option>
+                            <option value="date_desc">Newest first</option>
+                        </select>
+                    </label>
+                    <button>Apply filters</button>
+                </div>
+                <a id="reset" href="/search.html">Reset filters</a>
+            </form>
+            <div class="notice" id="status" role="status"></div>
+            <section id="timeline" hidden>
+                <div class="row"><h2>Timeline</h2><a id="clear">Clear years</a></div>
+                <div class="plot"><canvas id="chart" aria-label="Number of records in each period" role="img"></canvas></div>
+                <p id="chartNote"></p>
+                <details><summary>View dates as a list</summary><div class="actions" id="dates"></div></details>
+            </section>
+            <h2 id="total" aria-live="polite"></h2>
+            <div id="results" class="results"></div>
+            <button id="more" hidden>Load more records</button>
+        </section>
+
+        <section id="notebook" hidden>
+            <div class="row"><h1>Notebook</h1><button id="download" hidden>Download notes</button></div>
+            <div id="storage" class="notice" role="status"></div>
+            <div id="saved" class="results"></div>
+            <div id="empty" hidden>
+                <h2>Your notebook is empty</h2>
+                <p>Choose Save on a record, or open it to write a research note.</p>
+                <a href="/search.html">Find a source</a>
+            </div>
+        </section>
+
+        <section class="prose" id="about" hidden>
+            <h1>About the archive</h1>
+            <h2>Searching for gaps in digital history</h2>
+            <p>What was a school day like a century ago? A class photograph shows who stood in front of the camera. A student newspaper or a letter might tell you what happened after class.</p>
+            <p>Student Life Archive helps students compare photographs, publications and interviews from the Internet Archive and Library of Congress. Each record links to its original source for full credit, dates and rights information.</p>
+            <h2>What does an empty decade mean?</h2>
+            <p>Our timeline counts the records loaded for your search. The words you use, what a library has digitized and which dates it lists all shape the chart. Try the name of a school or a phrase students used at the time.</p>
+            <p>Start with <a href="/search.html?topic=protests">student protests</a>. Compare a news photo with an interview. Whose experience would you look for next?</p>
+        </section>
+
+        <section class="prose" id="help" hidden>
+            <h1>Research guide</h1>
+            <h2>Compare the archives</h2>
+            <p>Search for <a href="/search.html?q=college+students">college students</a>. Choose Library of Congress under Search in and repeat the search. A notice identifies results from Prints and Photographs or the 30 featured records if a live search fails.</p>
+            <h2>Read the timeline</h2>
+            <p>Pick a material and enter either year or both. Select Apply filters. Click a bar or choose a period from the date list. Load more records to include more results.</p>
+            <p>The timeline uses the first year in the catalog date. An interview recorded in 2013 appears under 2013 even if the speaker recalls a 1960s protest.</p>
+            <h2>Keep research notes</h2>
+            <p>Open a record, type a note and select Save note. Visit <a href="/notebook.html">Notebook</a> to edit, remove or download your notes. Select Saved to remove a source and its note.</p>
+            <p>Use the same browser profile and site address to return. Download your notes before clearing site data. Clearing it removes the key to your notebook.</p>
+        </section>
+    </main>
+    <footer>
+        <span>Student Life Archive</span>
+        <div class="actions"><a href="https://archive.org/">Internet Archive</a><a href="https://www.loc.gov/">Library of Congress</a></div>
+    </footer>
+
+    <dialog id="detail" aria-labelledby="title">
+        <button id="close">Close</button>
+        <span class="meta" id="info"></span>
+        <h2 id="title"></h2>
+        <div id="preview"></div>
+        <p id="credit" class="muted"></p>
+        <p id="description"></p>
+        <p id="subjects" class="muted"></p>
+        <div id="files"></div>
+        <p><a id="original" target="_blank" rel="noopener">View original</a></p>
+        <form id="edit" onsubmit="saveNote(); return false;">
+            <label for="note">Research note</label>
+            <p class="muted" id="prompt"></p>
+            <textarea id="note" rows="4" maxlength="3000" aria-describedby="prompt"></textarea>
+            <div class="actions">
+                <button class="primary">Save note</button>
+                <button type="button" id="bookmark">Save record</button>
+            </div>
+            <p id="feedback" role="status"></p>
+        </form>
+    </dialog>
+    <div id="toast" role="status"></div>
+</body>
+
+</html>
